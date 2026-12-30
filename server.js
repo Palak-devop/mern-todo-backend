@@ -1,5 +1,6 @@
 require('dotenv').config();
 
+const fs = require('fs');
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
@@ -11,7 +12,13 @@ app.use(cors());
 app.use(express.json());
 
 const PORT = process.env.PORT || 5000;
-const MONGO_URI = process.env.MONGO_URI;
+const MONGO_URI = fs.existsSync('/run/secrets/mongo_uri')
+    ? fs.readFileSync('/run/secrets/mongo_uri', 'utf8').trim()
+    : process.env.MONGO_URI;
+
+app.get('/health', (req, res) => {
+    res.status(200).json({ status: 'ok' });
+});
 
 mongoose.connect(MONGO_URI)
     .then(() => {
